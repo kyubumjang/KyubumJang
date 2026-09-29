@@ -21,7 +21,7 @@
 
 프론트엔드 개발 경험이 있어 컴포넌트 상태와 API 응답을 직접 확인합니다. 덕분에 결함 리포트를 "버튼이 안 눌려요"가 아니라 "이 조건에서 이 요청이 이 응답을 받고 이 상태로 남습니다"로 적을 수 있고, 고치는 쪽과 확인하는 쪽이 한 번에 끝납니다.
 
-반복되는 확인은 사람이 하지 않아야 한다고 보고, 자동점검과 AI로 옮기는 작업을 계속하고 있습니다. 사람은 판단이 필요한 자리에 남겨두는 것이 좋은 QC라고 생각합니다.
+반복되는 확인은 자동점검으로 넘기고, 판단이 필요한 자리는 남겨둡니다. 생성한 테스트 케이스는 중복과 커버리지 갭을 걸러낸 뒤에야 검수 목록에 올라가고, 임베딩 API가 죽어도 로컬 유사도 계산으로 내려앉아 거르는 일 자체는 멈추지 않게 했습니다. AI가 만든 것도 검수 대상입니다.
 
 > 나무처럼 꾸준히 가지를 뻗어, 결국 열매를 맺는 사람이 되고 싶습니다.
 
@@ -36,7 +36,7 @@ I own the release cycle for four commerce and B2B services. Each release, I scop
 
 Having written production frontend code, I read component state and API responses myself. So a defect report says "under this condition this request returns this response and leaves this state," not "the button doesn't work" - which means the person fixing it and the person verifying it are both done in one pass.
 
-Repetitive checks shouldn't be done by people, so I keep moving them into automated checks and AI. People stay where judgment is actually needed.
+Repetitive checks go to automated runs; judgment calls stay with people. Generated test cases reach the review list only after duplicates and coverage gaps are filtered out, and when the embedding API is down that filter falls back to local character-trigram similarity rather than stopping. What the AI produces is under test too.
 
 </details>
 
@@ -47,7 +47,7 @@ Repetitive checks shouldn't be done by people, so I keep moving them into automa
 | **Release&nbsp;QC** | 애드콘 · 애드콘비즈 · 비즈애드콘 · 애드웰 | 정기 배포 검수, 운영 환경 핵심 시나리오 점검, HTML QC 리포트 발행 |
 | **External&nbsp;QA** | 외부 고객사 WEB / MOBILE | 테스트 계획서, 결함 관리, 품질 통계 대시보드 |
 | **Automation** | 서비스 자동점검 · 회귀 스위트 | Playwright · Python 검증 스크립트 |
-| **AI&nbsp;×&nbsp;QC** | AI TC 생성기 | 품질 분석, 중복 제거, 커버리지 갭 분석 |
+| **AI&nbsp;×&nbsp;QC** | AI가 생성한 TC | 중복률·커버리지 측정 후 검수 목록 편입, 기준 미달 케이스 폐기 |
 
 ## How I Work
 
@@ -66,7 +66,7 @@ Repetitive checks shouldn't be done by people, so I keep moving them into automa
 
 <sub>사내 운영 중 · 비공개 저장소</sub>
 
-**TC 생성 엔진** - 기획서와 Figma를 입력받아 테스트 케이스를 생성하고 정제합니다. 중복 제거와 커버리지 갭 분석을 붙여, 생성된 TC를 그대로 쓰지 않고 품질을 측정한 뒤 씁니다.
+**TC 생성 엔진** - 기획서와 Figma를 입력으로 테스트 케이스를 만들고, 만든 것을 다시 검사합니다. 중복은 임베딩 유사도로 걸러내되 임베딩 API가 없으면 문자 3-gram 자카드로 내려앉아 거르는 일 자체는 유지합니다. 커버리지는 요구사항 추적 매트릭스(RTM)로 계산하고, 기획서와 Figma가 어긋나는 구간은 갭으로 따로 뽑아 사람이 채웁니다.
 
 **실행 · 결함추적 워크플로** - TC 실행부터 결함 추적, 역할별 대시보드까지. 14단계 TC 상태 머신을 서버에서 검증해 임의 전이를 막고, 결함 상태와 자동으로 연동합니다.
 
@@ -75,7 +75,7 @@ Repetitive checks shouldn't be done by people, so I keep moving them into automa
 | **백엔드** | FastAPI · SQLAlchemy · Alembic - 서비스 93개, 모델 45개, 마이그레이션 84단계 |
 | **프론트엔드** | Next.js App Router · TypeScript · Zustand · React Query |
 | **테스트** | pytest 2,500여 개, Playwright E2E, pre-commit(ruff · eslint · gitleaks) + CI |
-| **LLM** | Claude - TC 생성·정제 진입점을 단일 서비스로 통제 |
+| **LLM** | Claude - 호출 진입점을 단일 서비스로 묶어 프롬프트·모델 교체와 실패 처리를 한 곳에서 관리 |
 
 QC 도구를 직접 만들면서 배운 것은, 상태 머신처럼 규칙이 많은 영역일수록 문서가 아니라 코드가 단일 진실원이어야 한다는 점입니다. 검수 기준을 사람이 외우게 하는 대신 서버가 거절하게 만들면, 그 기준은 팀이 바뀌어도 남습니다.
 
@@ -92,7 +92,6 @@ QC 도구를 직접 만들면서 배운 것은, 상태 머신처럼 규칙이 �
 | 분류 | 스택과 쓰임 |
 | :-- | :-- |
 | **테스트 자동화** | Playwright, Python - 회귀 스위트와 서비스 자동점검 스크립트 |
-| **AI** | Claude - TC 생성·정제, 중복/커버리지 갭 분석, 품질 게이트 설계 |
 | **협업 · 관리** | Redmine, Notion, Slack, Excel |
 | **프론트엔드** | TypeScript, React, Next.js, React Query, Recoil, Emotion, vanilla-extract |
 
