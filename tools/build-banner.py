@@ -2,6 +2,7 @@
 """Profile banner generator. Text is outlined with Pretendard so it renders
 identically everywhere -- an <img>-embedded SVG cannot load a webfont."""
 import io, math, os, random, sys
+from xml.sax.saxutils import escape
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -11,7 +12,7 @@ import uharfbuzz as hb
 FONT_SRC = sys.argv[1]
 OUT_DIR  = sys.argv[2]
 W, H, PAD = 1280, 210, 68
-NAME, EYEBROW = "Kyubum Jang", "QA ENGINEER"
+NAME, EYEBROW = "Kyubum Jang", "BUILD & VERIFY ENGINEER"
 GROUND = 178.0
 RX = 1074.0
 
@@ -128,7 +129,7 @@ def build(P, name):
 %s
 %s
 </svg>
-""" % (W,H,W,H, NAME, EYEBROW,
+""" % (W,H,W,H, escape(NAME, {"\"": "&quot;"}), escape(EYEBROW, {"\"": "&quot;"}),
        P["bg1"], P["bg2"],
        P["leaf"], P["haze"], P["leaf"],
        PAD, W-PAD, P["rule"], P["rule"], P["ruleA"], P["rule"], P["ruleB"], P["rule"],
