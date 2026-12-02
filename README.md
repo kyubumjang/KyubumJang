@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"/>
-  <img src="assets/banner-light.svg" alt="Kyubum Jang - QA Engineer" width="100%%"/>
+  <img src="assets/banner-light.svg" alt="Kyubum Jang - 제품을 만들고 검증하는 엔지니어" width="100%%"/>
 </picture>
 
 <br/>
@@ -47,7 +47,7 @@ Repetitive checks go to automated runs; judgment calls stay with people. The tim
 | **Release&nbsp;QC** | 애드콘 · 애드콘비즈 · 비즈애드콘 · 애드웰 | 정기 배포 검수, 운영 환경 핵심 시나리오 점검, HTML QC 리포트 발행 |
 | **External&nbsp;QA** | 외부 고객사 WEB / MOBILE | 테스트 계획서, 결함 관리, 품질 통계 대시보드 |
 | **Automation** | 서비스 자동점검 · 회귀 스위트 | Playwright · Python 검증 스크립트 |
-| **AI&nbsp;×&nbsp;QC** | AI가 생성한 TC | 중복률·커버리지 측정 후 검수 목록 편입, 기준 미달 케이스 폐기 |
+| **AI&nbsp;×&nbsp;QC** | AI가 생성한 TC | AI 생성 TC를 채택 ÷ 생성으로 재고, 모델 교체 때 고정 평가셋으로 회귀 확인 |
 
 ## How I Work
 
@@ -55,7 +55,7 @@ Repetitive checks go to automated runs; judgment calls stay with people. The tim
 기능 목록 순서로 테스트하면 시간이 모자랄 때 하필 마지막 항목이 잘립니다. RBT(Risk-Based Testing) 분류 체계를 만들어, 틀리면 되돌리기 어려운 구간을 먼저 확인하고 그 다음을 잘라냅니다.
 
 **반복되는 확인은 자동으로 넘깁니다.**
-회귀 검증 사이클을 `16시간 → 6시간` 으로 줄였습니다. 스위트를 병렬로 쪼개고, 매번 같은 순서로 클릭하던 구간을 Playwright 자동점검으로 옮긴 결과입니다.
+회귀 검증을 병렬 스위트와 Playwright 자동점검으로 옮겼습니다. 매번 같은 순서로 클릭하던 구간을 스크립트가 맡고, 사람은 판단이 필요한 곳을 봅니다.
 
 **검수는 정해진 순서로 돕니다.**
 기획서 분석 → 요구사항 도출 → TC 생성 → 수행 → 재테스트 → 탐색 테스트 → 회귀 테스트 → 자동화 → 리포트 발송. 이 9단계를 가이드와 온보딩 문서로 남겨, 신규 입사자가 첫 배포 검수에 바로 들어갈 수 있게 했습니다. 순서가 고정되어 있어 누가 맡아도 같은 범위가 나옵니다.
@@ -72,9 +72,9 @@ Repetitive checks go to automated runs; judgment calls stay with people. The tim
 
 | 영역 | 내용 |
 | :-- | :-- |
-| **백엔드** | FastAPI · SQLAlchemy · Alembic - 서비스 93개, 모델 45개, 마이그레이션 84단계 |
+| **백엔드** | FastAPI · SQLAlchemy · Alembic - 상태 머신·권한 검사를 서버에서, LLM 호출은 단일 진입점으로 |
 | **프론트엔드** | Next.js App Router · TypeScript · Zustand · React Query |
-| **테스트** | pytest 2,500여 개, Playwright E2E, pre-commit(ruff · eslint · gitleaks) + CI |
+| **테스트** | pytest, Playwright E2E, pre-commit(ruff · eslint · gitleaks) + CI |
 | **LLM** | Claude - 호출 진입점을 단일 서비스로 묶어 프롬프트·모델 교체와 실패 처리를 한 곳에서 관리 |
 
 QC 도구를 직접 만들면서 배운 것은, 상태 머신처럼 규칙이 많은 영역일수록 문서가 아니라 코드가 단일 진실원이어야 한다는 점입니다. 검수 기준을 사람이 외우게 하는 대신 서버가 거절하게 만들면, 그 기준은 팀이 바뀌어도 남습니다.
